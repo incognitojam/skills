@@ -167,11 +167,22 @@
 
 ## Pull request size and stacking
 
-- Make each pull request the smallest change that works on its own, even within a
-  larger request or thread. Small pull requests are easier to review, merge sooner,
-  and can be tested and reverted individually; unmerged code is worth nothing.
-  Splitting by layer, such as frontend and backend, or into parts that only work once
-  the last lands does not count.
+- Make each pull request one logical change, the smallest that works on its own, even
+  within a larger request or thread. Small pull requests are easier to review, merge
+  sooner, and can be tested and reverted individually; unmerged code is worth nothing.
+- Everything a pull request adds is exercised once it merges: no function without a
+  caller, no interface whose use is not in the diff, no scaffolding for a later pull
+  request to pick up. When that conflicts with keeping it small, it wins: cut a
+  thinner slice, or put the unfinished part behind a flag.
+- Slice larger work vertically. Build a thin path that works end to end, then widen
+  it, instead of finishing one layer before starting the next. Split by layer, such
+  as backend and frontend, only at a real seam like a versioned API, where each side
+  can be tested and shipped alone.
+- Keep mechanical changes, such as renames, moves, and reformatting, out of a pull
+  request that changes behavior when they are large enough to obscure it. Give them
+  their own, stacked underneath when the behavior change builds on them. A reviewer
+  can pass a mechanical pull request by confirming nothing behaves differently, and
+  will miss a behavior change buried among renames.
 - Stack only when a pull request builds on an earlier one that hasn't merged yet. Each
   layer must still work and ship without the layers above it. Unrelated changes stay
   separate, non-stacked pull requests.
