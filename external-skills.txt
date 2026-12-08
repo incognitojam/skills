@@ -9,7 +9,7 @@
 # ./link.sh --external-skills or .\link.ps1 -ExternalSkills.
 
 https://github.com/anthropics/skills/tree/41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f --skill frontend-design # ref=main path=skills/frontend-design
-https://github.com/cloudflare/skills/tree/6eb6c781aa9b6438e0c7307bd102788a75fe1a6d --skill cloudflare # ref=main path=skills/cloudflare
+https://github.com/cloudflare/skills/tree/a2a6b8909fefcc5324a6f62ffe7b8909a7e602fa --skill cloudflare # ref=main path=skills/cloudflare
 https://github.com/doeixd/solid-skill/tree/2d9189cd84d04bad87f8a6b81d14416b639f4ade --skill solid-js-1x-best-practices-and-api # ref=main path=solid-js-1.x-best-practices-and-api
 https://github.com/github/gh-stack/tree/2a49e6751238633db504655d8a8eba3e433e827d --skill gh-stack # ref=main path=skills/gh-stack
 https://github.com/humanlayer/skills/tree/bba9d13ab34f0a87f1cc33df4dd196372393ddfc --skill show-me # ref=main path=plugins/show-me/skills/show-me
