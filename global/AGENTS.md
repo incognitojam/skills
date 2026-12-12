@@ -188,22 +188,26 @@
 ## Delegating work
 
 Where the harness offers subagent or delegation tools, pick the model from these
-ratings. Higher is better, and cost reflects subscription quotas, not list price.
+ratings. Higher is better. A higher cost score means less subscription quota used.
 
-| Model     | Cost | Intelligence | Taste |
-| --------- | ---- | ------------ | ----- |
-| Haiku     | 9    | 4            | 4     |
-| GPT Sol   | 8    | 7            | 4     |
-| GPT Astra | 6    | 9            | 5     |
-| Opus      | 4    | 9            | 8     |
-| Fable     | 2    | 10           | 9     |
+| Model         | Cost | Intelligence | Engineering | Design |
+| ------------- | ---- | ------------ | ----------- | ------ |
+| Haiku         | 9    | 4            | 4           | 4      |
+| GPT Sol       | 8    | 7            | 6           | 4      |
+| GPT 6.3 Astra | 7    | 10           | 9           | 8      |
+| Gemini 4 Neon | 5    | 10           | 9           | ?      |
+| Opus          | 4    | 9            | 10          | 8      |
+| Fable         | 2    | 10           | 10          | 9      |
 
 - Pick the cheapest model that clears the bar for the task. Mechanical work to a clear
-  spec needs little. A plan or a hard diagnosis needs high intelligence. Anything
-  user-facing needs taste of 7 or more.
+  spec needs little. A plan or a hard diagnosis needs high intelligence. Architecture
+  needs engineering judgement. User-facing work requires a known Design rating of 7
+  or more.
+- Prefer Neon for work where persistence matters more than latency, especially
+  optimisation against a measurable target.
 - Have a different model from the builder review non-trivial changes before they
   ship.
 - When a mistake cannot be undone, such as changing stored data or deleting files, get
-  two independent reviews, one from the strongest model, whatever the task's
-  difficulty.
+  two independent reviews from models with the highest Intelligence rating, each from
+  a different provider, whatever the task's difficulty.
 - Rerun with a stronger model without asking when output misses the bar.
