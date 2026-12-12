@@ -55,16 +55,32 @@ with tempfile.TemporaryDirectory(prefix='installers-', dir=scratch) as temporary
         assert result.returncode == expected, f'Expected exit {expected}, got {result.returncode}'
         return result.stdout
 
-    # Default installation and reruns keep both agents linked to this checkout.
+    agents = ('.agents', '.claude', '.gemini/config')
+    agy = home / '.gemini/config'
+    # Default installation and reruns keep personal skills linked to this checkout.
+    retired = repo / 'skills' / 'retired'
+    retired.mkdir()
+    local = agy / 'skills/local'
+    local.mkdir(parents=True)
+    (local / 'note').write_text('Keep me')
+    (repo / 'skills/local').mkdir()
+    install()
+    assert (agy / 'skills/retired').samefile(retired)
+    retired.rmdir()
+    (repo / 'skills/local').rmdir()
     install()
     install()
     for skill in (repo / 'skills').iterdir():
         if skill.is_dir():
-            for agent in ('.agents', '.claude'):
+            for agent in agents:
                 assert (home / agent / 'skills' / skill.name).samefile(skill)
 
+    assert not os.path.lexists(agy / 'skills/retired')
+    assert (local / 'note').read_text() == 'Keep me'
+
     # Preserve existing global instructions, then exercise linking absent files.
-    instructions = [home / '.claude' / 'CLAUDE.md', home / '.codex' / 'AGENTS.md']
+    instructions = [home / '.claude/CLAUDE.md', home / '.codex/AGENTS.md', agy / 'AGENTS.md']
+    assert not any(path.exists() for path in instructions)
     for path in instructions:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('Synthetic existing instructions\n')
@@ -72,6 +88,7 @@ with tempfile.TemporaryDirectory(prefix='installers-', dir=scratch) as temporary
     for path in instructions:
         assert path.read_text() == 'Synthetic existing instructions\n'
         path.unlink()
+    install('--global-instructions')
     install('--global-instructions')
     for path in instructions:
         assert path.samefile(repo / 'global' / 'AGENTS.md')
@@ -108,8 +125,8 @@ with tempfile.TemporaryDirectory(prefix='installers-', dir=scratch) as temporary
     handmade.mkdir()
     (handmade / 'SKILL.md').write_text('Synthetic handmade skill\n')
 
-    # Another detected universal agent used to keep canonical copies and lock entries alive.
-    (home / '.gemini').mkdir()
+    # Exercise pruning with Antigravity CLI detected.
+    (home / '.gemini/antigravity-cli').mkdir()
     manual = repo / '.scratch' / 'manual'
     manual.mkdir()
     shutil.copytree(source / 'gamma', manual / 'manual-skill')
@@ -135,13 +152,26 @@ with tempfile.TemporaryDirectory(prefix='installers-', dir=scratch) as temporary
     add_locked('design/anthropic-design-canvas', 'example/unlisted')
     manifest = repo / 'external-skills.txt'
     manifest.write_bytes(f'# comment\r\n\r\n{pinned} --skill alpha beta # selections\r\n{other}\r\n'.encode())
+    conflict = agy / 'skills/alpha'
+    conflict.mkdir()
+    (conflict / 'SKILL.md').write_text('Local skill')
+    assert 'preserving unrelated Antigravity skill' in install('--external-skills')
+    assert (conflict / 'SKILL.md').read_text() == 'Local skill'
+    manifest.write_text(f'{pinned} --skill beta\n{other}\n')
+    assert 'preserving unrelated Antigravity skill' in install('--external-skills')
+    assert (conflict / 'SKILL.md').read_text() == 'Local skill'
+    assert 'alpha' in lock_entries() and applied.read_bytes() != manifest.read_bytes()
+    conflict.rename(agy / 'saved-alpha')
+    assert 'removed: alpha (example/skills)' in install('--external-skills')
+    manifest.write_text(f'{pinned} --skill alpha beta\n{other}\n')
     assert 'removed:' not in install('--external-skills')
     assert applied.read_bytes() == manifest.read_bytes()
     assert (home / '.agents' / 'skills' / 'gamma' / 'SKILL.md').is_file()
+    assert not (agy / 'skills/manual-skill').exists()
     assert 'manual-skill' in lock_entries()
     assert 'design/anthropic-design-canvas' in lock_entries()
     for name in ('alpha', 'beta', 'delta'):
-        for agent in ('.agents', '.claude'):
+        for agent in agents:
             assert (home / agent / 'skills' / name / 'SKILL.md').is_file()
     assert (home / '.agents' / 'skills' / 'gamma' / 'SKILL.md').is_file()
 
@@ -160,8 +190,8 @@ with tempfile.TemporaryDirectory(prefix='installers-', dir=scratch) as temporary
     lock_path.write_text(json.dumps(lock))
     assert 'removed:' not in install('--external-skills')
     assert applied.read_bytes() == manifest.read_bytes()
-    for agent in ('.agents', '.claude'):
-        assert not (home / agent / 'skills' / 'delta').exists()
+    for agent in agents:
+        assert not os.path.lexists(home / agent / 'skills' / 'delta')
         assert (home / agent / 'skills' / 'beta' / 'SKILL.md').is_file()
 
     # Narrowing a selection prunes only the deselected skill; reruns are inert.
@@ -169,8 +199,8 @@ with tempfile.TemporaryDirectory(prefix='installers-', dir=scratch) as temporary
     output = install('--external-skills')
     assert 'removed: beta (example/skills)' in output
     assert 'beta' not in lock_entries()
-    for agent in ('.agents', '.claude'):
-        assert not (home / agent / 'skills' / 'beta').exists()
+    for agent in agents:
+        assert not os.path.lexists(home / agent / 'skills' / 'beta')
         assert (home / agent / 'skills' / 'alpha' / 'SKILL.md').is_file()
     assert 'removed:' not in install('--external-skills')
     assert (home / '.agents' / 'skills' / 'manual-skill' / 'SKILL.md').is_file()
@@ -178,12 +208,13 @@ with tempfile.TemporaryDirectory(prefix='installers-', dir=scratch) as temporary
     assert 'design/anthropic-design-canvas' in lock_entries()
     assert (handmade / 'SKILL.md').read_text() == 'Synthetic handmade skill\n'
     for skill in (repo / 'skills').iterdir():
-        for agent in ('.agents', '.claude'):
+        for agent in agents:
             assert (home / agent / 'skills' / skill.name).samefile(skill)
 
     manifest.write_text(pinned)  # Whole repo, without a final newline.
     install('--external-skills')
-    assert (home / '.agents' / 'skills' / 'gamma' / 'SKILL.md').is_file()
+    for agent in agents:
+        assert (home / agent / 'skills/gamma/SKILL.md').is_file()
 
     next_entry = f'{pinned} --skill beta'
     manifest.write_text(f'{pinned} --skill alpha missing\n{next_entry}\n')
@@ -198,7 +229,7 @@ with tempfile.TemporaryDirectory(prefix='installers-', dir=scratch) as temporary
     git('commit', '-qam', 'Move the branch ahead of the pin')
     manifest.write_text(f'{pinned} --skill alpha # ref=main\n')
     install('--external-skills')
-    for agent in ('.agents', '.claude'):
+    for agent in agents:
         assert (home / agent / 'skills' / 'alpha' / 'reference.txt').read_text() == 'Synthetic alpha reference.\n'
 
     manifest.write_text(f'{remote}/tree/{"0" * 40} --skill alpha # ref=main\n')
@@ -231,7 +262,7 @@ with tempfile.TemporaryDirectory(prefix='installers-', dir=scratch) as temporary
         git('add', 'external-skills.txt', directory=repo)
         git('commit', '-qm', 'Drop source and narrow selection', directory=repo)
         subprocess.run(['git', 'pull', '--ff-only'], cwd=checkout, env=env, check=True)
-        for agent in ('.agents', '.claude'):
+        for agent in agents:
             assert (home / agent / 'skills' / 'alpha' / 'SKILL.md').is_file()
             for name in ('beta', 'delta'):
                 assert not (home / agent / 'skills' / name).exists()

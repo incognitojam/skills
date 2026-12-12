@@ -3,7 +3,7 @@
     Links personal skills into the agent skill directories.
 
 .PARAMETER GlobalInstructions
-    Also links global/AGENTS.md for Claude Code and Codex without replacing
+    Also links global/AGENTS.md for Claude Code, Codex and Antigravity without replacing
     existing files.
 
 .PARAMETER ExternalSkills
@@ -16,11 +16,15 @@ param([switch] $GlobalInstructions, [switch] $ExternalSkills)
 $ErrorActionPreference = 'Stop'
 $repoRoot = $PSScriptRoot
 
-function Add-Junction($source, $target) {
+function Add-Junction($source, $target, [switch] $IfAbsent) {
     New-Item -ItemType Directory -Path (Split-Path $target) -Force | Out-Null
     $existing = Get-Item $target -Force -ErrorAction SilentlyContinue
 
     if ($existing) {
+        if ($IfAbsent) {
+            Write-Output "skipped: $target already exists and was left unchanged"
+            return
+        }
         if (-not $existing.LinkType) {
             throw "$target already exists and is not a link. Move it aside, then rerun this script."
         }
@@ -60,6 +64,7 @@ Get-ChildItem "$repoRoot\skills" -Directory | ForEach-Object {
     Add-Junction $_.FullName "$HOME\.claude\skills\$($_.Name)"
     # Codex and the other agents read ~/.agents/skills.
     Add-Junction $_.FullName "$HOME\.agents\skills\$($_.Name)"
+    Add-Junction "$HOME\.agents\skills\$($_.Name)" "$HOME\.gemini\config\skills\$($_.Name)" -IfAbsent
 }
 
 # Skills removed from this repository leave links behind. Only touch broken links
@@ -70,6 +75,10 @@ Get-ChildItem "$repoRoot\skills" -Directory | ForEach-Object {
         if ($_.LinkType -and $linkTarget -and
             $linkTarget.StartsWith("$repoRoot\skills\", [StringComparison]::OrdinalIgnoreCase) -and
             -not (Test-Path -LiteralPath $linkTarget)) {
+            $shared = Get-Item "$HOME\.gemini\config\skills\$($_.Name)" -Force -ErrorAction SilentlyContinue
+            if ($shared.LinkType -and @($shared.Target)[0] -eq $_.FullName) {
+                Remove-Item $shared.FullName -Force
+            }
             Remove-Item $_.FullName -Force
             Write-Output "removed: $($_.FullName)"
         }
@@ -80,6 +89,7 @@ if ($GlobalInstructions) {
     $source = "$repoRoot\global\AGENTS.md"
     Add-FileLinkIfAbsent $source "$HOME\.claude\CLAUDE.md"
     Add-FileLinkIfAbsent $source "$HOME\.codex\AGENTS.md"
+    Add-FileLinkIfAbsent $source "$HOME\.gemini\config\AGENTS.md"
 }
 
 if ($ExternalSkills) {

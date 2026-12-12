@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, realpathSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -51,11 +51,27 @@ let skipped = false;
 for (const [name, entry] of Object.entries(readLock())) {
     if (typeof entry?.source !== 'string') continue;
     const source = entry.source.toLowerCase();
-    if (!previousSelects(source, name) || currentSelects(source, name)) continue;
+    const selected = currentSelects(source, name);
+    if (!selected && !previousSelects(source, name)) continue;
     // Keep Windows shell invocation safe and reject CLI wildcard/option syntax.
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name)) {
         console.warn(`warning: skipping unsupported locked skill name: ${name}`);
         skipped = true;
+        continue;
+    }
+    // Skills CLI replaces same-name directories on add and removes them for all
+    // agents on prune. Only create missing Antigravity links and protect conflicts.
+    const canonical = join(homedir(), '.agents', 'skills', name);
+    const shared = join(homedir(), '.gemini', 'config', 'skills', name);
+    const existing = lstatSync(shared, { throwIfNoEntry: false });
+    if (existing && (!existing.isSymbolicLink() || !existsSync(shared) || !existsSync(canonical) ||
+        realpathSync(shared) !== realpathSync(canonical))) {
+        console.warn(`warning: preserving unrelated Antigravity skill: ${shared}`);
+        if (!selected) skipped = true;
+        continue;
+    }
+    if (selected) {
+        if (!existing && existsSync(canonical)) symlinkSync(canonical, shared, 'junction');
         continue;
     }
     // Remove for all agents: several agents share the canonical directory with Codex.

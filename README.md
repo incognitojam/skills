@@ -1,6 +1,6 @@
 # Skills
 
-Personal agent skills shared across Claude Code and Codex. Install them with the script for your platform:
+Personal agent skills shared across Claude Code, Codex and Antigravity CLI (`agy`). Install them with the script for your platform:
 
 ```sh
 # macOS and Linux
@@ -12,9 +12,11 @@ Personal agent skills shared across Claude Code and Codex. Install them with the
 .\link.ps1
 ```
 
-Each `skills/<name>/` directory is linked into `~/.claude/skills/` and into `~/.agents/skills/`, which Codex and the other agents read. Edits to a skill here take effect immediately through its link. Links left behind by skills removed from this repository are deleted; other links are left alone.
+Each `skills/<name>/` directory is linked into `~/.claude/skills/`, `~/.agents/skills/` for Codex and other agents, and `~/.gemini/config/skills/` for Antigravity. Edits to a skill here take effect immediately through its link. Links left behind by skills removed from this repository are deleted; other links are left alone.
 
-Personal cross-repository instructions live in [`global/AGENTS.md`](global/AGENTS.md). `./link.sh --global-instructions` or `.\link.ps1 -GlobalInstructions` links them as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, leaving an existing file at either location alone.
+Personal cross-repository instructions live in [`global/AGENTS.md`](global/AGENTS.md). `./link.sh --global-instructions` or `.\link.ps1 -GlobalInstructions` links them as `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, and `~/.gemini/config/AGENTS.md`. Existing instructions are left alone.
+
+Antigravity CLI and the app [share the default config directory](https://antigravity.google/docs/customization-discovery/). If your launcher passes `--gemini-dir`, its profile has its own `config/`. The installers only manage the default profile. Link the skills and optional instructions into the active profile’s `config/skills/` and `config/AGENTS.md` as needed.
 
 The installers also set a Git hook: pulling `main` in the main checkout reruns the installer with the external-skills option described below, so pulls need npx and network access. Run `./link.sh --help` or `Get-Help .\link.ps1 -Detailed` for the options.
 
@@ -42,6 +44,8 @@ Third-party skills from the [open skills registry](https://skills.sh/), installe
 - **Add** a skill with a line in the manifest, in the format its header describes, and a row in the table below. Skills run with full agent permissions, so read a skill's `SKILL.md` before adding it, and prefer sources with a track record.
 - **Update** by merging Renovate's weekly pull requests, which appear only when a skill's folder changes upstream and link to the upstream comparison. Pulling `main` then installs the new revision. If a folder moves or is deleted upstream, the Dependency Dashboard warns until the line's `path=` is updated.
 - **Remove** a skill by deleting its line from the manifest and its entry in the table below. The next install, which pulling `main` runs for you, uninstalls any skill that the previous manifest selected and the current one no longer does. Skills installed by hand from other sources are left alone.
+
+The installers link selected third-party skills into Antigravity from `~/.agents/skills/`. They preserve existing Antigravity entries. If one conflicts with a skill being removed, pruning that skill waits until you move the conflicting entry aside and rerun the installer.
 
 `npx skills list -g` shows what is installed and where each skill came from.
 

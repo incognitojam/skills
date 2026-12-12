@@ -9,7 +9,7 @@ usage() {
 	printf 'Usage: %s [--global-instructions] [--external-skills]\n' "$(basename -- "$0")"
 	printf '\n'
 	printf 'Links personal skills by default. With --global-instructions, also links\n'
-	printf 'global/AGENTS.md for Claude Code and Codex without replacing existing files.\n'
+	printf 'global/AGENTS.md for Claude Code, Codex and Antigravity. Existing files are kept.\n'
 	printf 'With --external-skills, also installs the third-party skills listed in\n'
 	printf 'external-skills.txt from the registry. Installing needs network access and\n'
 	printf 'removes skills selected by the last successful manifest but no longer selected.\n'
@@ -97,16 +97,21 @@ for skill in "$repo_root"/skills/*/; do
 	link_path "${skill%/}" "$HOME/.claude/skills/$skill_name"
 	# Codex and the other agents read ~/.agents/skills.
 	link_path "${skill%/}" "$HOME/.agents/skills/$skill_name"
+	link_path_if_absent "$HOME/.agents/skills/$skill_name" "$HOME/.gemini/config/skills/$skill_name"
 done
 
 # Skills removed from this repository leave links behind. Only touch broken links
 # into this checkout, since these directories also hold other people's skills.
 remove_stale_links() {
-	local link
+	local link shared
 	for link in "$1"/*; do
 		[ -L "$link" ] && [ ! -e "$link" ] || continue
 		case $(readlink -- "$link") in
 			"$repo_root"/skills/*)
+				shared="$HOME/.gemini/config/skills/${link##*/}"
+				if [ -L "$shared" ] && [ "$(readlink -- "$shared")" = "$link" ]; then
+					rm -- "$shared"
+				fi
 				rm -- "$link"
 				printf 'removed: %s\n' "$link"
 				;;
@@ -120,6 +125,7 @@ remove_stale_links "$HOME/.agents/skills"
 if [ "$link_global_instructions" = true ]; then
 	link_path_if_absent "$repo_root/global/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 	link_path_if_absent "$repo_root/global/AGENTS.md" "$HOME/.codex/AGENTS.md"
+	link_path_if_absent "$repo_root/global/AGENTS.md" "$HOME/.gemini/config/AGENTS.md"
 fi
 
 if [ "$install_external_skills" = true ]; then
