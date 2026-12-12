@@ -151,32 +151,36 @@ with tempfile.TemporaryDirectory(prefix='installers-', dir=scratch) as temporary
     # Unrelated slash-containing names must never abort reconciliation.
     add_locked('design/anthropic-design-canvas', 'example/unlisted')
     manifest = repo / 'external-skills.txt'
-    manifest.write_bytes(f'# comment\r\n\r\n{pinned} --skill alpha beta # selections\r\n{other}\r\n'.encode())
+    manifest.write_bytes(f'# comment\r\n\r\n{pinned} --skill alpha # selections\r\n{other}\r\n'.encode())
     conflict = agy / 'skills/alpha'
     conflict.mkdir()
     (conflict / 'SKILL.md').write_text('Local skill')
     assert 'preserving unrelated Antigravity skill' in install('--external-skills')
     assert (conflict / 'SKILL.md').read_text() == 'Local skill'
+    assert (home / '.agents/skills/gamma/SKILL.md').is_file()
+    # A conflict must not hide a new selection from the next prune.
     manifest.write_text(f'{pinned} --skill beta\n{other}\n')
     assert 'preserving unrelated Antigravity skill' in install('--external-skills')
     assert (conflict / 'SKILL.md').read_text() == 'Local skill'
     assert 'alpha' in lock_entries() and applied.read_bytes() != manifest.read_bytes()
     conflict.rename(agy / 'saved-alpha')
-    assert 'removed: alpha (example/skills)' in install('--external-skills')
+    manifest.write_text(f'{other}\n')
+    output = install('--external-skills')
+    assert 'removed: alpha (example/skills)' in output
+    assert 'removed: beta (example/skills)' in output
+    add_locked('design/selected-canvas', 'example/other')
     manifest.write_text(f'{pinned} --skill alpha beta\n{other}\n')
     assert 'removed:' not in install('--external-skills')
     assert applied.read_bytes() == manifest.read_bytes()
-    assert (home / '.agents' / 'skills' / 'gamma' / 'SKILL.md').is_file()
     assert not (agy / 'skills/manual-skill').exists()
     assert 'manual-skill' in lock_entries()
     assert 'design/anthropic-design-canvas' in lock_entries()
     for name in ('alpha', 'beta', 'delta'):
         for agent in agents:
             assert (home / agent / 'skills' / name / 'SKILL.md').is_file()
-    assert (home / '.agents' / 'skills' / 'gamma' / 'SKILL.md').is_file()
+    assert (home / '.agents/skills/gamma/SKILL.md').is_file()
 
     # A removable name unsafe for CLI invocation warns and leaves the baseline for retry.
-    add_locked('design/selected-canvas', 'example/other')
     previous = applied.read_bytes()
     # Dropping a source removes only its previously selected recorded skills.
     manifest.write_text(f'{pinned} --skill alpha beta\n')

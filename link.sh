@@ -121,6 +121,7 @@ remove_stale_links() {
 
 remove_stale_links "$HOME/.claude/skills"
 remove_stale_links "$HOME/.agents/skills"
+remove_stale_links "$HOME/.gemini/config/skills"
 
 if [ "$link_global_instructions" = true ]; then
 	link_path_if_absent "$repo_root/global/AGENTS.md" "$HOME/.claude/CLAUDE.md"

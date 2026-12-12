@@ -69,7 +69,7 @@ Get-ChildItem "$repoRoot\skills" -Directory | ForEach-Object {
 
 # Skills removed from this repository leave links behind. Only touch broken links
 # into this checkout, since these directories also hold other people's skills.
-"$HOME\.claude\skills", "$HOME\.agents\skills" | ForEach-Object {
+"$HOME\.claude\skills", "$HOME\.agents\skills", "$HOME\.gemini\config\skills" | ForEach-Object {
     Get-ChildItem $_ -Force -ErrorAction SilentlyContinue | ForEach-Object {
         $linkTarget = @($_.Target)[0]
         if ($_.LinkType -and $linkTarget -and

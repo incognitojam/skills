@@ -1,6 +1,6 @@
-import { existsSync, lstatSync, readFileSync, realpathSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, readlinkSync, realpathSync, renameSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve, toNamespacedPath } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 
 // The manifest supports pinned GitHub trees and optional whitespace-separated selections.
@@ -40,7 +40,18 @@ const gitDir = execFileSync('git', ['-C', dirname(process.argv[2]), 'rev-parse',
     { encoding: 'utf8' }).trim();
 // Per-checkout state survives failed hooks and later pulls, unlike ORIG_HEAD.
 const appliedPath = join(gitDir, 'external-skills.applied.txt');
-const previousSelects = selections(readIfPresent(appliedPath, ''));
+const previous = readIfPresent(appliedPath, '');
+const previousSelects = selections(previous);
+const pending = [];
+const canonicalDir = join(homedir(), '.agents', 'skills');
+const sharedDir = join(homedir(), '.gemini', 'config', 'skills');
+
+function conflictsWithAntigravity(shared, canonical, existing) {
+    if (realpathSync(sharedDir) === realpathSync(canonicalDir)) return false;
+    if (!existing.isSymbolicLink()) return true;
+    const target = resolve(sharedDir, readlinkSync(shared));
+    return toNamespacedPath(target) !== toNamespacedPath(canonical);
+}
 
 // Match the pinned CLI's lock location, including its XDG override.
 const lockPath = process.env.XDG_STATE_HOME
@@ -56,18 +67,23 @@ for (const [name, entry] of Object.entries(readLock())) {
     // Keep Windows shell invocation safe and reject CLI wildcard/option syntax.
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(name)) {
         console.warn(`warning: skipping unsupported locked skill name: ${name}`);
-        skipped = true;
+        if (!selected) skipped = true;
         continue;
     }
     // Skills CLI replaces same-name directories on add and removes them for all
     // agents on prune. Only create missing Antigravity links and protect conflicts.
-    const canonical = join(homedir(), '.agents', 'skills', name);
-    const shared = join(homedir(), '.gemini', 'config', 'skills', name);
+    // Match skills@1.9.0's sanitizeName for the accepted names above.
+    const folder = name.toLowerCase().replace(/-+/g, '-').replace(/[.-]+$/, '').slice(0, 255);
+    const canonical = join(canonicalDir, folder);
+    const shared = join(sharedDir, folder);
     const existing = lstatSync(shared, { throwIfNoEntry: false });
-    if (existing && (!existing.isSymbolicLink() || !existsSync(shared) || !existsSync(canonical) ||
-        realpathSync(shared) !== realpathSync(canonical))) {
+    if (existing && conflictsWithAntigravity(shared, canonical, existing)) {
         console.warn(`warning: preserving unrelated Antigravity skill: ${shared}`);
-        if (!selected) skipped = true;
+        if (!selected) {
+            // Retry just this selection without losing additions in the new manifest.
+            const line = previous.split('\n').find(line => selections(line)(source, name));
+            pending.push(`${line.trim().split(/\s|#/)[0]} --skill ${name}`);
+        }
         continue;
     }
     if (selected) {
@@ -88,6 +104,6 @@ for (const [name, entry] of Object.entries(readLock())) {
 }
 // Do not advance the baseline after a failed or skipped removal; a later run retries it.
 if (!skipped) {
-    writeFileSync(`${appliedPath}.tmp`, manifest);
+    writeFileSync(`${appliedPath}.tmp`, [manifest, ...pending].join('\n'));
     renameSync(`${appliedPath}.tmp`, appliedPath);
 }
