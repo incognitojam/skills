@@ -93,6 +93,20 @@
 - Apart from opening that pull request, this does not loosen the limits on external
   communication and irreversible actions set elsewhere in these instructions.
 
+## Where work happens
+
+- When a conversation that isn't in a project's checkout turns into changing
+  that project, such as a chat thread or another repository's thread, hand it
+  to a thread in that project rather than editing the repository from where you
+  are. This is standing permission to start that thread where the harness can.
+- Find the project among the harness's existing projects first. Ask before
+  creating a new one.
+- Give the new thread what it cannot find for itself: the goal, decisions
+  already made, and a pointer back to the conversation. Then tell the user
+  where it is and stop working on it here.
+- Reading a project, answering questions about it, and running it to check
+  something are fine from anywhere.
+
 ## Commit messages
 
 - Follow the repository's existing convention when it has one: a commit template,
