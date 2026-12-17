@@ -24,6 +24,7 @@ The installers also set a Git hook: pulling `main` in the main checkout reruns t
 
 | Skill | Description |
 | --- | --- |
+| [`drop`](skills/drop/SKILL.md) | Put a small site, visualisation or app online at its own subdomain on Cloudflare Workers so it can be shared by link. Use when the user says "drop", "deploy this", "put this online", "give me a link", or wants an HTML preview, experiment or local app hosted. |
 | [`oracle`](skills/oracle/SKILL.md) | Consult a read-only oracle that reasons about the working tree from an independent frontier model. Use when the caller needs a senior second opinion for difficult architecture, debugging, performance, planning, design judgment, or independent review; do not use for routine searches or implementation. |
 | [`revive-pr`](skills/revive-pr/SKILL.md) | Bring a left-behind pull request up to date, or decide whether it should be closed. Use when the user says "modernise" or "revive" about a pull request. |
 | [`solid-query`](skills/solid-query/SKILL.md) | TanStack Solid Query patterns — options as a function, never destructuring results, reading signals inside options, dependent queries, mutations with optimistic updates, query key factories, and staleTime versus gcTime. Use when writing or reviewing `@tanstack/solid-query` code, or when a query does not refetch as expected. React Query habits break here; for core Solid reactivity see the solidjs-v2 skill. |
