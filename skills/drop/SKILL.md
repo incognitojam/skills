@@ -42,8 +42,14 @@ snapshot as publishing it.
 Decide before the first deploy. A drop is private when it holds personal data,
 other people's messages, anything from Timeline, or credentials it calls out
 with; ask when unsure. Private means a self-hosted Cloudflare Access app on the
-exact hostname that allows only the user, or the people they name. Create it
-before deploying so the hostname is never briefly open.
+exact hostname, attached to one of the account's reusable Access policies:
+
+- `me`, in both accounts, lets in only the user. Use it unless told otherwise.
+- `yngatech GitHub Org`, in the Yngatech account, lets in members of the
+  `yngatech` GitHub org. Use it for drops meant for the friend group.
+
+Add a new policy only for people the user names who fit neither. Create the
+Access app before deploying so the hostname is never briefly open.
 
 Set `"workers_dev": false` and `"preview_urls": false` on every drop, so the
 `workers.dev` address cannot route around Access.
