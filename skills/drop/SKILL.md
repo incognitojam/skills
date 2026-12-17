@@ -53,9 +53,12 @@ Decide before the first deploy, and ask when unsure.
   Timeline. Serve `X-Robots-Tag: noindex` (a `_headers` file does this for
   static assets) and a `robots.txt` that blocks search engines but allows
   link-preview bots: Discordbot, Twitterbot, facebookexternalhit, Slackbot and
-  TelegramBot. Unlisted only keeps a drop out of search. The link spreads
-  wherever it is pasted, and subdomains show up in certificate logs and DNS
-  scanners, so use it only for things a stranger could see.
+  TelegramBot. The header is what keeps the drop out of search: a zone with
+  Cloudflare's managed robots.txt on puts its own rules, including an
+  allow-all for every crawler, in front of the drop's. Unlisted only keeps a
+  drop out of search. The link spreads wherever it is pasted, and subdomains
+  show up in certificate logs and DNS scanners, so use it only for things a
+  stranger could see.
 - **Public**: only when the user wants it to be found.
 - **Private**: anything holding other people's actual words or something that
   could rebuild them, such as raw messages, transcripts or a Markov chain
