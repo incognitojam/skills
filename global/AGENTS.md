@@ -218,9 +218,9 @@ ratings. Higher is better. A higher cost score means less subscription quota use
 | Model         | Cost | Intelligence | Engineering | Design |
 | ------------- | ---- | ------------ | ----------- | ------ |
 | Haiku         | 9    | 4            | 4           | 4      |
-| GPT Sol       | 8    | 7            | 6           | 4      |
-| GPT 6.3 Astra | 7    | 10           | 9           | 8      |
-| Gemini 4 Neon | 5    | 10           | 9           | ?      |
+| GPT Sol       | 8    | 6            | 5           | 4      |
+| GPT 6.3 Astra | 7    | 10           | 10          | 8      |
+| Gemini 4 Neon | 5    | 9            | 9           | ?      |
 | Opus          | 4    | 9            | 10          | 8      |
 | Fable         | 2    | 10           | 10          | 9      |
 
@@ -229,7 +229,11 @@ ratings. Higher is better. A higher cost score means less subscription quota use
   needs engineering judgement. User-facing work requires a known Design rating of 7
   or more.
 - Prefer Neon for work where persistence matters more than latency, especially
-  optimisation against a measurable target.
+  optimisation against a measurable target. Neon also reviews well, but it acts on
+  every point another model raises, so don't have it lead work that another model
+  reviews.
+- When work runs in circles, bring in Fable to find what is stuck and what can be
+  dropped.
 - Have a different model from the builder review non-trivial changes before they
   ship.
 - When a mistake cannot be undone, such as changing stored data or deleting files, get
