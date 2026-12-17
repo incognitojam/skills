@@ -11,7 +11,7 @@ shared between drops, so deleting one cannot break another.
 
 ## Where it goes
 
-- Default: `<slug>.styal.link`, in the "Cameron Clough" Cloudflare account.
+- Default: `<slug>.styal.link`, in the `incognitojam` Cloudflare account.
 - Things for the Yinga friend group: `<slug>.ynga.tech`, in the Yngatech account.
   `greggs`, `leaderboard` and `disruptions` live there and show the usual shapes.
 - Another domain only when the user names it. The Worker must be in the same
