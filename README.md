@@ -58,5 +58,4 @@ The installers link selected third-party skills into Antigravity from `~/.agents
 | [`github/gh-stack`](https://skills.sh/github/gh-stack) | `gh-stack` |
 | [`humanlayer/skills`](https://skills.sh/humanlayer/skills) | `show-me` | Simplify explanations and diffs https://x.com/mattpocockuk/status/2095460192871698728 |
 | [`khmm12/solidjs-v2-skills`](https://skills.sh/khmm12/solidjs-v2-skills) | `solidjs-v2`, `solidjs-v2-migration`, `solidjs-v2-reviewer` |
-| [`neondatabase/agent-skills`](https://skills.sh/neondatabase/agent-skills) | `neon`, `neon-postgres` |
 | [`t3dotgg/tstack`](https://github.com/t3dotgg/tstack) | `council`, `sol-loop` | Cross-provider review loops, run when you ask for them by name |
