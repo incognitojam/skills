@@ -72,7 +72,7 @@ for (const [name, entry] of Object.entries(readLock())) {
     }
     // Skills CLI replaces same-name directories on add and removes them for all
     // agents on prune. Only create missing Antigravity links and protect conflicts.
-    // Match skills@1.9.0's sanitizeName for the accepted names above.
+    // Match skills@1.12.2's sanitizeName for the accepted names above.
     const folder = name.toLowerCase().replace(/-+/g, '-').replace(/[.-]+$/, '').slice(0, 255);
     const canonical = join(canonicalDir, folder);
     const shared = join(sharedDir, folder);
@@ -92,7 +92,7 @@ for (const [name, entry] of Object.entries(readLock())) {
     }
     // Remove for all agents: several agents share the canonical directory with Codex.
     const result = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', [
-        '--yes', 'skills@1.9.0', 'remove', name, '--global', '--yes',
+        '--yes', 'skills@1.12.2', 'remove', name, '--global', '--yes',
     ], { encoding: 'utf8', shell: process.platform === 'win32' });
     if (result.error || result.status !== 0) {
         throw new Error(`Failed to remove ${name}: ${result.error ?? result.stdout + result.stderr}`);
