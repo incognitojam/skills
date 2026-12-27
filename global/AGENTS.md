@@ -214,24 +214,30 @@
 
 Where the harness offers subagent or delegation tools, pick the model from these
 ratings. Higher is better. A higher cost score means less subscription quota used.
+`?` means the rating is unknown.
 
-| Model         | Cost | Intelligence | Engineering | Design |
-| ------------- | ---- | ------------ | ----------- | ------ |
-| Haiku         | 9    | 4            | 4           | 4      |
-| GPT Sol       | 8    | 6            | 5           | 4      |
-| GPT 6.3 Astra | 7    | 10           | 10          | 8      |
-| Gemini 4 Neon | 5    | 9            | 9           | ?      |
-| Opus          | 4    | 9            | 10          | 8      |
-| Fable         | 2    | 10           | 10          | 9      |
+| Model         | Cost | Intelligence | Engineering | Design | Copy |
+| ------------- | ---- | ------------ | ----------- | ------ | ---- |
+| Haiku         | 9    | 4            | 4           | 4      | ?    |
+| GPT Sol       | 8    | 6            | 5           | 4      | ?    |
+| Gemini Helium | 8    | 8            | 7           | 6      | ?    |
+| GPT Astra     | 7    | 10           | 10          | 8      | 9    |
+| Sonnet        | 6    | 9            | 9           | 5      | ?    |
+| Gemini Neon   | 5    | 9            | 9           | 7      | 9    |
+| Opus          | 4    | 10           | 10          | 8      | 5    |
+| Fable         | 2    | 10           | 10          | 9      | ?    |
 
 - Pick the cheapest model that clears the bar for the task. Mechanical work to a clear
   spec needs little. A plan or a hard diagnosis needs high intelligence. Architecture
-  needs engineering judgement. User-facing work requires a known Design rating of 7
-  or more.
-- Prefer Neon for work where persistence matters more than latency, especially
-  optimisation against a measurable target. Neon also reviews well, but it acts on
-  every point another model raises, so don't have it lead work that another model
-  reviews.
+  needs engineering judgement.
+- For user-facing work, require at least 7 in Design for visuals and at least 7
+  in Copy for writing. Prefer Astra for UI implementation and Neon for copywriting
+  and explanations.
+- Prefer Opus when persistence matters more than latency, especially for
+  optimisation against a measurable target. Give it a design reference for UI
+  work and have Astra review its code.
+- Neon is a good independent reviewer, but it acts on every point another model
+  raises, so don't have it lead work that another model reviews.
 - When work runs in circles, bring in Fable to find what is stuck and what can be
   dropped.
 - Have a different model from the builder review non-trivial changes before they
