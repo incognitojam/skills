@@ -14,6 +14,7 @@ shared between drops, so deleting one cannot break another.
 - Default: `<slug>.styal.link`, in the `incognitojam` Cloudflare account.
 - Things for the Yinga friend group: `<slug>.ynga.tech`, in the Yngatech account.
   `greggs`, `leaderboard` and `disruptions` live there and show the usual shapes.
+- Things for the user's family: `<slug>.clough.dev`, in the `incognitojam` account.
 - Another domain only when the user names it. The Worker must be in the same
   account as the domain's zone; look the account ID up rather than guessing.
 
